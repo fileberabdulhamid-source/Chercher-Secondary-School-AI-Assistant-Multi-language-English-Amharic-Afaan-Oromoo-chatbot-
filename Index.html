@@ -1,0 +1,131 @@
+# Chercher Secondary School AI Assistant - Now with English, Amharic, and Afaan Oromoo!
+# Built for Fileber - future AI/software engineer 🚀
+# Push this to GitHub! Add a README.md with: how to run, languages supported, how to contribute more Q&A.
+
+from googletrans import Translator
+import random
+
+# Initialize translator
+translator = Translator()
+
+# School-specific information
+school_info = {
+    "school name": "Chercher Secondary School (Chercher Comprehensive Secondary / Preparatory School in Chiro / Asebe Teferi)",
+    "location": "Chiro (Asebe Teferi), West Hararghe Zone, Oromia Region, Ethiopia",
+    "grades": "Grades 9 to 12 (preparatory for university entrance exam - EUEE / Grade 12 national exam)",
+    "common subjects": "Mathematics (Herrega), English, Physics (Fiziksii), Chemistry (Kemistirii), Biology (Baayoloojii), Afaan Oromoo, Civics, History, Geography, ICT, Physical Education",
+    "school motto": "Knowledge is Power — Barumsi humna!",
+    "school rules": "Be punctual, wear uniform, respect everyone, no phones in class, do assignments, keep clean",
+    "timetable example": "Starts \~8:00 AM, classes 40-45 min, break \~10:30 AM, ends \~3-4 PM",
+    "exams": "Monthly tests, semester finals, regional exams, Grade 12 national exam (qormaata biyyoolessaa)",
+    "motivation": "Barataa barumsaa kee keessatti qabsoon kee gara fuulduraatti! Hard work today = bright future. Galatoomi!"
+}
+
+# Expanded Q&A pairs (English keys for internal matching, but responses can be translated)
+qa_pairs = {
+    "what time does school start": "School usually starts at 8:00 AM. Don't be late!",
+    "ስንት ሰዓት ትምህርት ይጀምራል": "ትምህርት ቤት ብዙውን ጊዜ ጠዋት 8:00 ላይ ይጀምራል። አትዘገይ!",
+    "school start time": "Mana barumsaa sa'a 8:00tti jalqaba. Hin dheessin!",
+    "what subjects do we have": "Main ones: Math (Herrega), English, Physics, Chemistry, Biology, Afaan Oromoo, Civics...",
+    "ምን ዓይነት ትምህርቶች አሉን": "ዋና ዋናዎቹ: ሒሳብ፣ እንግሊዝኛ፣ ፊዚክስ፣ ኬሚስትሪ፣ ባዮሎጂ፣ አማርኛ፣ ሲቪክስ...",
+    "what subjects": "Herrega, Afaan Ingilizii, Fiziksii, Kemistirii, Baayoloojii, Afaan Oromoo...",
+    "how to prepare for euee": "Practice past exams, daily math/science, read English/Oromo well, join study groups!",
+    "how to prepare for exam": "Qormaataaf qophi godhi: qormaata dabree hojjedhu, herrega fi saayinsii guyyaa guyyaa baradhu!",
+    "እንዴት ለዩኒቨርሲቲ መግቢያ መዘጋጀት እችላለሁ": "ያለፉ ፈተናዎችን ተለማመድ፣ በየቀኑ ሒሳብና ሳይንስ ልምምድ!",
+    "i failed math": "It's okay — practice daily 30 min, ask teacher, watch explanations. You can improve!",
+    "motivate me": school_info["motivation"],
+    "motivate student": "Barataa! Barumsi kee gara milkaa'umsaatti. Hin gaddinaa, qabsoo itti fufi!",
+    "what is school": "Mana barumsaa Chercher — barumsaafi qormaata biyyoolessaa qopheessu!"
+}
+
+# Greetings & farewells (multi-language)
+greetings = [
+    "Selam!", "እንደምን ነህ/ናችሁ?", "Akkam jirta? / Akkam?",  # English/Amharic/Oromo
+    "Hello student!", "እንኳን ደህና መጡ!", "Baga nagaan dhufte! Ready to help!"
+]
+farewells = [
+    "Bye! Study hard!", "በደህና ሁን!", "Nagaatti! Baradhu haa ta'u!"
+]
+
+def detect_language(text):
+    try:
+        lang = translator.detect(text).lang
+        # Map to our supported: en, am, om
+        if lang in ['am']: return 'am'
+        if lang in ['om', 'or']: return 'om'  # Oromo sometimes detected as 'or'
+        return 'en'
+    except:
+        return 'en'
+
+def translate_to(lang, text):
+    try:
+        if lang == 'am':
+            return translator.translate(text, dest='am').text
+        elif lang == 'om':
+            return translator.translate(text, dest='om').text
+        else:
+            return text
+    except:
+        return text  # fallback to English if translation fails
+
+def get_response(question):
+    q = question.lower().strip()
+    
+    # Direct matches
+    for key, value in qa_pairs.items():
+        if key in q:
+            return value
+    
+    # School info lookup
+    for key, value in school_info.items():
+        if key in q:
+            return value
+    
+    # Fallback smart responses
+    if any(word in q for word in ["homework", "assignment", "የቤት", "hojii mana"]):
+        return "Tell me the subject and question — I can try to explain! / Barataa, mata duree fi gaaffii naa himi!"
+    
+    if any(word in q for word in ["uniform", "ዩኒፎርም", "uuniform"]):
+        return "Wear clean uniform: white shirt, blue pants/skirt. Respect the rules!"
+    
+    if any(word in q for word in ["teacher", "መምህር", "barsiisaa"]):
+        return "Respect teachers — they help you succeed. Ask politely!"
+    
+    if any(word in q for word in ["explain", "ገለጽ", "ibsi"]):
+        return "What topic? Math? Science? English? / Mata duree kami? Herrega? Saayinsii?"
+    
+    # Default
+    return random.choice([
+        "Good question! More details please?",
+        "ጥሩ ጥያቄ! ተጨማሪ መረጃ ስጠኝ።",
+        "Akkam hojjeta? Na qeeqadhu — barumsaa keessatti gargaara!"
+    ])
+
+print(random.choice(greetings))
+print("I'm your Chercher Secondary School AI Assistant. Ask in English, አማርኛ, or Afaan Oromoo about school, subjects, exams, rules, homework, or motivation!")
+print("Type 'exit', 'ውጣ', or 'nagaatti' to quit.\n")
+
+while True:
+    user_input = input("You: ").strip()
+    
+    if user_input.lower() in ["exit", "quit", "ውጣ", "nagaatti", "ባይ", "bye"]:
+        print(random.choice(farewells))
+        break
+    
+    if not user_input:
+        continue
+    
+    lang = detect_language(user_input)
+    
+    # Translate to English for matching if not already
+    if lang != 'en':
+        eng_question = translator.translate(user_input, dest='en').text.lower()
+    else:
+        eng_question = user_input.lower()
+    
+    response_en = get_response(eng_question)
+    
+    # Translate response back to user's language
+    response = translate_to(lang, response_en)
+    
+    print("Chercher AI: " + response + "\n")chercher_school_assistant_multi_lang.py
